@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeRoute AI Admin Dashboard - Crime analytics and management">
+    <title>Admin Dashboard | SafeRoute AI</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="bg-animated"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <div class="brand-icon">🛡️</div>
+            <h2>Safe<span>Route</span> AI</h2>
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="/">🗺️ Map</a></li>
+            <li><a href="/admin" class="active">📊 Admin</a></li>
+            <li id="authNav"></li>
+        </ul>
+    </nav>
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+        <div class="admin-header">
+            <h1>📊 Crime Analytics Dashboard</h1>
+            <p>Real-time insights and crime data management</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card primary">
+                <div class="stat-icon">📋</div>
+                <div class="stat-value" id="totalCrimes">--</div>
+                <div class="stat-label">Total Crimes</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon">🔴</div>
+                <div class="stat-value" id="highSeverity">--</div>
+                <div class="stat-label">High Severity</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">🟡</div>
+                <div class="stat-value" id="mediumSeverity">--</div>
+                <div class="stat-label">Medium Severity</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-value" id="lowSeverity">--</div>
+                <div class="stat-label">Low Severity</div>
+            </div>
+            <div class="stat-card accent">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" id="crimesMonth">--</div>
+                <div class="stat-label">This Month</div>
+            </div>
+            <div class="stat-card primary">
+                <div class="stat-icon">🆘</div>
+                <div class="stat-value" id="activeSos">--</div>
+                <div class="stat-label">Active SOS</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalUsers">--</div>
+                <div class="stat-label">Users</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">📆</div>
+                <div class="stat-value" id="crimesWeek">--</div>
+                <div class="stat-label">This Week</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>📈 Crime Type Distribution</h3>
+                <canvas id="crimeTypeChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>🕐 Crimes by Hour of Day</h3>
+                <canvas id="hourlyChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📊 Severity Breakdown</h3>
+                <canvas id="severityChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📍 Top Crime Hotspots</h3>
+                <div id="hotspotsTable">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Crimes</th>
+                                <th>Avg Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hotspotsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="padding: 0 2rem 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="retrainBtn">
+                🧠 Retrain ML Model
+            </button>
+            <button class="btn btn-glass" id="refreshBtn">
+                🔄 Refresh Data
+            </button>
+        </div>
+
+        <!-- Crime Data Table -->
+        <div class="data-table-container">
+            <div class="data-table-header">
+                <h3>📋 Recent Crime Records</h3>
+                <span style="font-size: 0.813rem; color: var(--text-muted);" id="tableInfo">
+                    Showing latest records
+                </span>
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Location</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crimeTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 2rem;">
+                                <div class="spinner" style="margin: 0 auto;"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SOS Alerts Section -->
+        <div class="data-table-container">
+            <div class="data-table-header">
+                <h3>🆘 Active SOS Alerts</h3>
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Location</th>
+                            <th>Message</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sosTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                                No active SOS alerts
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeRoute AI - AI-powered crime prediction, heatmap visualization, and safe route finding">
+    <title>SafeRoute AI | Crime Prediction & Safe Route Finder</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="bg-animated"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">
+            <div class="brand-icon">🛡️</div>
+            <h2>Safe<span>Route</span> AI</h2>
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="/" class="active" id="navMap">🗺️ Map</a></li>
+            <li><a href="/admin" id="navAdmin" style="display:none;">📊 Admin</a></li>
+            <li id="authNav"></li>
+        </ul>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>🧭 Route Finder</h3>
+                <p>Find the safest path to your destination</p>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- Route Input Section -->
+                <div class="sidebar-section">
+                    <h4>📍 Set Your Route</h4>
+                    <div class="route-input-group">
+                        <div class="route-connector"></div>
+                        <div class="route-input-wrapper">
+                            <div class="route-dot start"></div>
+                            <input type="text" class="route-input" id="startInput" 
+                                   placeholder="Start point (lat, lng)" readonly>
+                        </div>
+                        <div class="route-input-wrapper">
+                            <div class="route-dot end"></div>
+                            <input type="text" class="route-input" id="endInput" 
+                                   placeholder="End point (lat, lng)" readonly>
+                        </div>
+                    </div>
+                    <p class="hint-text">💡 Click on the map to set start and end points</p>
+
+                    <!-- Time Context -->
+                    <div class="time-controls">
+                        <select id="hourSelect">
+                            <option value="" disabled>Hour</option>
+                        </select>
+                        <select id="daySelect">
+                            <option value="0">Monday</option>
+                            <option value="1">Tuesday</option>
+                            <option value="2">Wednesday</option>
+                            <option value="3">Thursday</option>
+                            <option value="4">Friday</option>
+                            <option value="5">Saturday</option>
+                            <option value="6">Sunday</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" id="findRouteBtn" 
+                            style="margin-top: 1rem;" disabled>
+                        🔍 Find Safest Route
+                    </button>
+                    <button class="btn btn-glass btn-block btn-sm" id="clearRouteBtn" 
+                            style="margin-top: 0.5rem;">
+                        ✕ Clear Route
+                    </button>
+                </div>
+
+                <!-- Risk Check Section -->
+                <div class="sidebar-section">
+                    <h4>⚠️ Area Risk Check</h4>
+                    <div class="risk-meter" id="riskMeter" style="display:none;">
+                        <div class="risk-meter-header">
+                            <h5>Risk Score</h5>
+                            <span class="risk-meter-value" id="riskValue">--</span>
+                        </div>
+                        <div class="risk-meter-bar">
+                            <div class="risk-meter-fill" id="riskFill" style="width:0%"></div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;" id="riskLocation"></p>
+                    </div>
+                    <p class="hint-text" id="riskHint">💡 Right-click on the map to check area risk</p>
+                </div>
+
+                <!-- Heatmap Toggle -->
+                <div class="sidebar-section">
+                    <h4>🔥 Heatmap Layer</h4>
+                    <div class="toggle-switch" id="heatmapToggle">
+                        <div class="toggle-track active" id="heatmapTrack">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                        <span class="toggle-label">Show Crime Heatmap</span>
+                    </div>
+                </div>
+
+                <!-- Route Results -->
+                <div class="sidebar-section" id="routeResultsSection" style="display:none;">
+                    <h4>🛣️ Route Results</h4>
+                    <div class="route-results" id="routeResults"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map -->
+        <div class="map-container">
+            <div id="map"></div>
+
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <button class="map-control-btn" id="toggleSidebar" title="Toggle Sidebar">☰</button>
+                <button class="map-control-btn" id="locateMe" title="My Location">📍</button>
+                <button class="map-control-btn" id="toggleHeatmap" title="Toggle Heatmap">🔥</button>
+            </div>
+
+            <!-- Map Legend -->
+            <div class="map-legend">
+                <h4>Risk Level</h4>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #10b981;"></div>
+                    <span>Low Risk</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f59e0b;"></div>
+                    <span>Medium Risk</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ef4444;"></div>
+                    <span>High Risk</span>
+                </div>
+            </div>
+
+            <!-- SOS Button -->
+            <div class="sos-button-container">
+                <button class="sos-button" id="sosButton" title="Send SOS Alert">
+                    <span class="sos-icon">🆘</span>
+                    SOS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOS Modal -->
+    <div class="modal-overlay" id="sosModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🆘 Emergency SOS Alert</h3>
+                <button class="modal-close" id="closeSosModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <p>Your live location will be shared with emergency services and nearby users.</p>
+                <div class="form-group">
+                    <label for="sosMessage">Emergency Message (optional)</label>
+                    <input type="text" id="sosMessage" class="form-input" 
+                           placeholder="Describe your emergency..." value="I need help! Emergency!">
+                </div>
+                <div id="sosLocationDisplay" style="font-size: 0.813rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    📍 Getting your location...
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-glass" id="cancelSos">Cancel</button>
+                <button class="btn btn-danger" id="confirmSos">
+                    🚨 Send SOS Alert
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/map.js"></script>
+    <script src="/js/routing.js"></script>
+    <script src="/js/sos.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
